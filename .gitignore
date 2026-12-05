@@ -1,0 +1,13 @@
+.vs/
+**/x64/
+**/Debug/
+**/Release/
+**/vcpkg_installed/
+*.vcxproj.user
+*.suo
+*.exe
+*.obj
+*.pdb
+*.ilk
+*.vrml
+*.wrl
