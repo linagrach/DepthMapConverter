@@ -1,4 +1,4 @@
-﻿#include "Triangulation.h"
+#include "Triangulation.h"
 
 #include <cmath>
 
@@ -78,11 +78,6 @@ Mesh triangulateDepthMap(const DepthMap& depthMap)
     if (depthMap.width < 2 || depthMap.height < 2)
         return mesh;
 
-    // Для каждой позиции исходной карты хранится индекс
-    // соответствующей вершины в новой структуре Mesh.
-    //
-    // Значение -1 означает, что точка имеет нулевую глубину
-    // и не принадлежит поверхности объекта.
     std::vector<int> vertexIndices(
         static_cast<size_t>(depthMap.width) *
         static_cast<size_t>(depthMap.height),
@@ -90,9 +85,6 @@ Mesh triangulateDepthMap(const DepthMap& depthMap)
     );
 
 
-    // --------------------------------------------------------
-    // Этап 1. Формирование массива вершин
-    // --------------------------------------------------------
 
     for (int y = 0; y < depthMap.height; ++y)
     {
@@ -104,7 +96,6 @@ Mesh triangulateDepthMap(const DepthMap& depthMap)
             const double z =
                 depthMap.data[mapIndex];
 
-            // Нулевая глубина считается фоном.
             if (z == 0.0)
                 continue;
 
@@ -122,24 +113,6 @@ Mesh triangulateDepthMap(const DepthMap& depthMap)
     }
 
 
-    // --------------------------------------------------------
-    // Этап 2. Триангуляция регулярной сетки
-    // --------------------------------------------------------
-    //
-    // Для каждой ячейки 2x2 используются четыре точки:
-    //
-    // A -------- B
-    // |          |
-    // |          |
-    // D -------- C
-    //
-    // Возможные случаи:
-    //
-    // 4 валидные точки -> 2 треугольника
-    // 3 валидные точки -> 1 треугольник
-    // меньше 3         -> ячейка пропускается
-    //
-    // --------------------------------------------------------
 
     for (int y = 0; y < depthMap.height - 1; ++y)
     {
@@ -184,10 +157,6 @@ Mesh triangulateDepthMap(const DepthMap& depthMap)
                 static_cast<int>(hasD);
 
 
-            // ------------------------------------------------
-            // Случай 1. Все четыре точки существуют.
-            // Квад разбивается на два треугольника.
-            // ------------------------------------------------
 
             if (validCount == 4)
             {
@@ -207,16 +176,11 @@ Mesh triangulateDepthMap(const DepthMap& depthMap)
             }
 
 
-            // ------------------------------------------------
-            // Случай 2. Из четырёх точек существует ровно три.
-            // Формируем один треугольник.
-            // ------------------------------------------------
 
             else if (validCount == 3)
             {
                 if (!hasA)
                 {
-                    // B-C-D
                     addTriangle(
                         mesh,
                         vertexB,
@@ -227,7 +191,6 @@ Mesh triangulateDepthMap(const DepthMap& depthMap)
 
                 else if (!hasB)
                 {
-                    // A-C-D
                     addTriangle(
                         mesh,
                         vertexA,
@@ -238,7 +201,6 @@ Mesh triangulateDepthMap(const DepthMap& depthMap)
 
                 else if (!hasC)
                 {
-                    // A-B-D
                     addTriangle(
                         mesh,
                         vertexA,
@@ -249,7 +211,6 @@ Mesh triangulateDepthMap(const DepthMap& depthMap)
 
                 else if (!hasD)
                 {
-                    // A-B-C
                     addTriangle(
                         mesh,
                         vertexA,
@@ -259,9 +220,6 @@ Mesh triangulateDepthMap(const DepthMap& depthMap)
                 }
             }
 
-            // Если валидных точек меньше трёх,
-            // ячейка не может образовать треугольную грань
-            // и просто пропускается.
         }
     }
 

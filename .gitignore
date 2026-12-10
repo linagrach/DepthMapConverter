@@ -11,3 +11,6 @@
 *.ilk
 *.vrml
 *.wrl
+
+**/Output/
+*.ppm

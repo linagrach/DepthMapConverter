@@ -12,7 +12,6 @@ static double centerY = 0.0;
 static double centerZ = 0.0;
 static double modelScale = 1.0;
 
-// Параметры интерактивного управления.
 static float angleX = 55.0f;
 static float angleY = -25.0f;
 static float zoom = 1.0f;
@@ -24,9 +23,6 @@ static int lastMouseX = 0;
 static int lastMouseY = 0;
 
 
-// ------------------------------------------------------------
-// Расчёт центра и масштаба модели
-// ------------------------------------------------------------
 
 static void calculateModelParameters()
 {
@@ -67,9 +63,6 @@ static void calculateModelParameters()
 }
 
 
-// ------------------------------------------------------------
-// Отрисовка
-// ------------------------------------------------------------
 
 static void display()
 {
@@ -83,14 +76,11 @@ static void display()
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
 
-    // Немного отдаляем модель.
     glTranslatef(0.0f, 0.0f, -3.0f);
 
-    // Поворот, задаваемый пользователем.
     glRotatef(angleX, 1.0f, 0.0f, 0.0f);
     glRotatef(angleY, 0.0f, 0.0f, 1.0f);
 
-    // Общий масштаб модели + масштабирование колесиком.
     const float finalScale =
         static_cast<float>(modelScale) * zoom;
 
@@ -100,14 +90,12 @@ static void display()
         finalScale
     );
 
-    // Перемещаем центр модели в начало координат.
     glTranslatef(
         static_cast<float>(-centerX),
         static_cast<float>(-centerY),
         static_cast<float>(-centerZ)
     );
 
-    // Переключение сплошного и каркасного режимов.
     if (wireframeMode)
     {
         glPolygonMode(
@@ -155,9 +143,6 @@ static void display()
 }
 
 
-// ------------------------------------------------------------
-// Изменение размера окна
-// ------------------------------------------------------------
 
 static void reshape(int width, int height)
 {
@@ -205,15 +190,11 @@ static void reshape(int width, int height)
 }
 
 
-// ------------------------------------------------------------
-// Освещение
-// ------------------------------------------------------------
 
 static void initLighting()
 {
     glEnable(GL_DEPTH_TEST);
 
-    // Нормали остаются единичными после масштабирования модели.
     glEnable(GL_NORMALIZE);
 
     glEnable(GL_LIGHTING);
@@ -275,9 +256,6 @@ static void initLighting()
 }
 
 
-// ------------------------------------------------------------
-// Клавиатура
-// ------------------------------------------------------------
 
 static void keyboard(
     unsigned char key,
@@ -286,7 +264,6 @@ static void keyboard(
 {
     switch (key)
     {
-        // W - переключение каркасного режима.
     case 'w':
     case 'W':
 
@@ -295,7 +272,6 @@ static void keyboard(
         break;
 
 
-        // R - возврат исходного ракурса.
     case 'r':
     case 'R':
 
@@ -306,7 +282,6 @@ static void keyboard(
         break;
 
 
-        // + - приближение.
     case '+':
     case '=':
 
@@ -315,7 +290,6 @@ static void keyboard(
         break;
 
 
-        // - - отдаление.
     case '-':
     case '_':
 
@@ -324,7 +298,6 @@ static void keyboard(
         break;
 
 
-        // Esc - выход.
     case 27:
 
         glutLeaveMainLoop();
@@ -336,9 +309,6 @@ static void keyboard(
 }
 
 
-// ------------------------------------------------------------
-// Нажатие кнопок мыши
-// ------------------------------------------------------------
 
 static void mouseButton(
     int button,
@@ -346,7 +316,6 @@ static void mouseButton(
     int x,
     int y)
 {
-    // ЛКМ - начало или завершение вращения.
     if (button == GLUT_LEFT_BUTTON)
     {
         if (state == GLUT_DOWN)
@@ -364,9 +333,6 @@ static void mouseButton(
 }
 
 
-// ------------------------------------------------------------
-// Движение мыши при зажатой ЛКМ
-// ------------------------------------------------------------
 
 static void mouseMotion(
     int x,
@@ -391,9 +357,6 @@ static void mouseMotion(
 }
 
 
-// ------------------------------------------------------------
-// Колесо мыши
-// ------------------------------------------------------------
 
 static void mouseWheel(
     int wheel,
@@ -403,17 +366,13 @@ static void mouseWheel(
 {
     if (direction > 0)
     {
-        // Приближение.
         zoom *= 1.1f;
     }
     else
     {
-        // Отдаление.
         zoom /= 1.1f;
     }
 
-    // Не даём модели стать слишком маленькой
-    // или чрезмерно большой.
     zoom = std::max(
         0.1f,
         std::min(zoom, 10.0f)
@@ -423,9 +382,6 @@ static void mouseWheel(
 }
 
 
-// ------------------------------------------------------------
-// Запуск OpenGL
-// ------------------------------------------------------------
 
 void runOpenGLViewer(
     int argc,
@@ -461,7 +417,6 @@ void runOpenGLViewer(
         "Depth Map - OpenGL Viewer"
     );
 
-    // После закрытия окна возвращаемся из glutMainLoop().
     glutSetOption(
         GLUT_ACTION_ON_WINDOW_CLOSE,
         GLUT_ACTION_GLUTMAINLOOP_RETURNS
@@ -469,7 +424,6 @@ void runOpenGLViewer(
 
     initLighting();
 
-    // Функции обратного вызова.
     glutDisplayFunc(display);
     glutReshapeFunc(reshape);
 
